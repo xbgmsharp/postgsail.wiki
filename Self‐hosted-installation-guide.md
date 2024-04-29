@@ -134,7 +134,7 @@ Network configuration example:
 It is a docker question but in general no special network config should be need, docker created and assign one automatically. all images will be bind to all IPs on the host.
 The volume can be on disk or should be a docker volume prefer.
 ```
-# docker compose -f docker-compose.yml -f docker-compose.cloud.yml ps -a
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml ps -a
 NAME       IMAGE                              COMMAND                                                                  SERVICE    CREATED        STATUS                  PORTS
 api        postgrest/postgrest                "/bin/postgrest"                                                         api        2 months ago   Up 2 months             0.0.0.0:3000->3000/tcp, :::3000->3000/tcp, 0.0.0.0:3003->3003/tcp, :::3003->3003/tcp
 app        grafana/grafana:latest             "/run.sh"                                                                app        3 months ago   Up 12 days              0.0.0.0:3001->3000/tcp, :::3001->3000/tcp
