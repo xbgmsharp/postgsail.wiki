@@ -1,10 +1,12 @@
 Self hosted setup example environment:
-Virtual machine with Ubuntu 22.04 LTS minimal server installation
+
+Virtual machine with Ubuntu 22.04 LTS minimal server installation.
+
 Install openssh, update and install docker-ce manually (ubuntu docker repo is lame)
-The following ports are exposed to the internet - either using a static public IP address or port forwarding via your favorite firewall platform. (not need by default docker will expose all ports to all IPs)
+The following ports are exposed to the internet either using a static public IP address or port forwarding via your favorite firewall platform. (not need by default docker will expose all ports to all IPs)
 The base install uses ports 5432 (db) and 3000 (api) and 8080 (web).
 
-We’ll add https using nginx proxy once everything is tested. At that point you’ll want to open 443 or whatever other port you want to use for secure communication.
+We’ll add https using Apache or Nginx proxy once everything is tested. At that point you’ll want to open 443 or whatever other port you want to use for secure communication.
 
 For docker-ce installation, this is a decent guide to installation:
 https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-20-04
@@ -63,19 +65,13 @@ PGRST_DB_URI=postgres://authenticator:${PGSAIL_AUTHENTICATOR_PASSWORD}@db:5432/s
 PGRST_JWT_SECRET=_at_least_32__char__long__random
 # Grafana ENV Settings
 GF_SECURITY_ADMIN_PASSWORD=password
-
-GF_SECURITY_ADMIN_PASSWORD=password
 ```
 
-All of these need to be configured. Step by step:
-```
-# PostgSail ENV Settings
-PGSAIL_AUTHENTICATOR_PASSWORD=password
-PGSAIL_GRAFANA_PASSWORD=password
-PGSAIL_GRAFANA_AUTH_PASSWORD=password
-```
+All of these need to be configured.
 
-POSTGRES_USER
+Step by step:
+
+## POSTGRESQL ENV Settings
 
 ***POSTGRES_USER***
 Come up with a unique username for the database user. This will be used in the docker image when it’s started up. Nothing beyond creating a unique username and password is required here.
@@ -90,7 +86,6 @@ This environment variable is required for you to use the PostgreSQL image. It mu
 ***POSTGRES_DB***
 This is the name of the database within postgres. Give it a unique name if you like. The schema will be loaded into this database and all data will be stored within it. Since this is used inside the docker image the name really doesn’t matter. If you plan to run additional databases within the image, then you might care.
 This environment variable can be used to define a different name for the default database that is created when the image is first started. If it is not specified, then the value of `POSTGRES_USER` will be used.
-
 
 
 ```
@@ -126,14 +121,14 @@ You can install an email service on the ubuntu host or use a third party service
 PGSAIL_PUSHOVER_APP_TOKEN
 PGSAIL_PUSHOVER_APP
 PGSAIL_TELEGRAM_BOT_TOKEN
+
 Add more info here
 PGSAIL_APP_URL
 This is the full url (with domain name or IP) that you access PGSAIL via. Once nginx ssl proxy is added this may need to be updated. (Service restart required after changing?)
 
 
-
 PGSAIL_API_URL
-This is the API URL that’s used for the boat and user access. Once nginx ssl proxy is added this may need to be updated. (same restart?)
+This is the API URL that’s used for the boat and user access. Once apache or nginx ssl proxy is added this may need to be updated. (same restart?)
 
 Network configuration example:
 It is a docker question but in general no special network config should be need, docker created and assign one automatically. all images will be bind to all IPs on the host.
@@ -158,6 +153,14 @@ and
 ```bash
 # docker network ls
 NETWORK ID     NAME                DRIVER    SCOPE
+...
 14f30223ebf2   postgsail_default   bridge    local
 ```
 
+Volumes:
+```bash
+% docker volume ls    
+DRIVER    VOLUME NAME
+local     postgsail_grafana-data
+local     postgsail_postgres-data
+```
